@@ -149,9 +149,6 @@ const renderImageTable = async (options: {
     scale: 1,
     _cache: new Map(),
   };
-  // Viewer mode clears the module-level editing cursor left by an earlier test.
-  await uiRender({ ...arg, mode: 'viewer', onChange: () => undefined });
-  rootElement.innerHTML = '';
   await uiRender({ ...arg, mode: options.mode });
   const rerender = async (nextValue?: string) => {
     if (nextValue !== undefined) arg.value = nextValue;
@@ -207,6 +204,27 @@ const contentChanges = (onChange: ReturnType<typeof vi.fn>) =>
     .filter((change) => change && !Array.isArray(change) && change.key === 'content');
 
 describe('table image cells', () => {
+  test('opens an empty image cell at the same coordinates in a second form table', async () => {
+    const first = await renderImageTable({
+      mode: 'form',
+      value: JSON.stringify([['Alice', WIDE_3_1_PNG, 'Designer']]),
+    });
+    const schema = { ...getImageSchema(), name: 'otherItems' };
+    const value = JSON.stringify([['Alice', '', 'Designer']]);
+    const second = await renderImageTable({ mode: 'form', schema, value });
+    const click = vi.spyOn(HTMLInputElement.prototype, 'click').mockImplementation(() => {});
+    try {
+      first.rootElement.querySelector('img')!.click();
+      await vi.waitFor(() => expect(fileInputs(first.rootElement)).toHaveLength(1));
+
+      emptyImageCell(second.rootElement)!.click();
+      await vi.waitFor(() => expect(fileInputs(second.rootElement)).toHaveLength(1));
+      expect(click).toHaveBeenCalledTimes(1);
+    } finally {
+      click.mockRestore();
+    }
+  });
+
   test('viewer shows only the resolved image', async () => {
     const { rootElement } = await renderImageTable({ mode: 'viewer' });
 
