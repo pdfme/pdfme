@@ -187,7 +187,8 @@ test('Designer keeps canvas controls at a constant screen size when zoomed', asy
     return button!;
   });
 
-  expect(deleteButton.style.transform).toBe(`scale(${1 / 3})`);
+  const deleteButtonScale = /^scale\(([^)]+)\)$/.exec(deleteButton.style.transform)?.[1];
+  expect(Number(deleteButtonScale)).toBeCloseTo(1 / 3, 5);
   const schemaRight = Number.parseFloat(schema.style.left) + Number.parseFloat(schema.style.width);
   expect(Number.parseFloat(deleteButton.style.left) - schemaRight).toBeCloseTo(10 / 3);
 });

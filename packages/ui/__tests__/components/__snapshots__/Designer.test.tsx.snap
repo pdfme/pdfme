@@ -123,7 +123,7 @@ exports[`Designer snapshot 1`] = `
       >
         <div
           class="pdfme-ui-control-bar"
-          style="display: inline-flex; align-items: center; justify-content: center; position: relative; z-index: 1; min-height: 40px; max-width: 100%; box-sizing: border-box; padding: 4px 12px; column-gap: 8px; row-gap: 4px; flex-wrap: wrap; border-radius: 6px; background-color: rgba(0, 0, 0, 0.45); pointer-events: auto;"
+          style="display: inline-flex; align-items: center; justify-content: center; position: relative; z-index: 1; min-height: 40px; max-width: 100%; box-sizing: border-box; padding: 4px 12px; gap: 4px 8px; flex-wrap: wrap; border-radius: 6px; background-color: rgba(0, 0, 0, 0.45); pointer-events: auto;"
         >
           <div
             class="pdfme-ui-zoom"
@@ -200,7 +200,7 @@ exports[`Designer snapshot 1`] = `
           </span>
         </button>
         <div
-          style="width: 400px; height: 100%; display: flex; top: 0px; right: 0px; position: absolute; font-family: "Open Sans", sans-serif; box-sizing: border-box; background: rgb(245, 245, 245); border-left: 1px solid rgba(5, 5, 5, 0.06);"
+          style="width: 400px; height: 100%; display: flex; top: 0px; right: 0px; position: absolute; font-family: Open Sans, sans-serif; box-sizing: border-box; background: rgb(245, 245, 245); border-left: 1px solid rgba(5, 5, 5, 0.06);"
         >
           <div
             class="pdfme-designer-list-view"
@@ -228,13 +228,13 @@ exports[`Designer snapshot 1`] = `
               />
             </div>
             <div
-              style="flex: 1 1 0%; min-height: 0px; overflow-y: auto; overflow-x: hidden; padding: 8px 16px;"
+              style="flex: 1 1 0%; min-height: 0px; overflow: hidden auto; padding: 8px 16px;"
             >
               <ul
                 style="margin: 0px; padding: 0px; list-style: none; border-radius: 5px;"
               >
                 <li
-                  style="margin-top: 10px; transform: translate(0px, 0px) scale(1, 1);"
+                  style="margin-top: 10px; transform: translate(0px) scale(1);"
                 >
                   <div
                     style="display: flex; align-items: center; cursor: pointer; gap: 0.5rem; border: 1px solid transparent;"
@@ -292,7 +292,7 @@ exports[`Designer snapshot 1`] = `
                   </div>
                 </li>
                 <li
-                  style="margin-top: 10px; transform: translate(0px, 0px) scale(1, 1);"
+                  style="margin-top: 10px; transform: translate(0px) scale(1);"
                 >
                   <div
                     style="display: flex; align-items: center; cursor: pointer; gap: 0.5rem; border: 1px solid transparent;"
@@ -366,7 +366,7 @@ exports[`Designer snapshot 1`] = `
                 aria-live="assertive"
                 id="2"
                 role="status"
-                style="position: fixed; top: 0px; left: 0px; width: 1px; height: 1px; margin: -1px; border: 0px; padding: 0px; overflow: hidden; clip: rect(0px); clip-path: inset(100%); white-space: nowrap;"
+                style="position: fixed; top: 0px; left: 0px; width: 1px; height: 1px; margin: -1px; border: 0px; padding: 0px; overflow: hidden; clip: rect(0px 0px 0px 0px); clip-path: inset(100%); white-space: nowrap;"
               />
             </div>
             <div
@@ -393,10 +393,10 @@ exports[`Designer snapshot 1`] = `
           style="background-color: rgb(22, 119, 255); opacity: 0.75; border-color: rgb(145, 202, 255);"
         />
         <div
-          style="transform: scale(1); transform-origin: top left; height: 1px; width: 1px;"
+          style="transform: scale(1); transform-origin: left top; height: 1px; width: 1px;"
         >
           <div
-            style="font-family: "Roboto"; top: 30px; left: 30px; position: relative; background-image: url("data:image/png;base64,a..."); background-size: 793.700787411px 1122.5196850527px; width: 793.700787411px; height: 1122.5196850527px;"
+            style="font-family: Roboto; top: 30px; left: 30px; position: relative; background-image: url("data:image/png;base64,a..."); background-size: 793.701px 1122.52px; width: 793.701px; height: 1122.52px;"
           >
             <div
               class="ruler-container"
@@ -405,7 +405,7 @@ exports[`Designer snapshot 1`] = `
             <div
               class="scena-guides-manager scena-guides-horizontal rCS1c864qp"
               data-styled-id="rCS1c864qp"
-              style="position: absolute; top: -30px; left: 0px; height: 30px; width: 793.700787411px; background: rgb(51, 51, 51);"
+              style="position: absolute; top: -30px; left: 0px; height: 30px; width: 793.701px; background: rgb(51, 51, 51);"
             >
               <div
                 class="scena-guides-guide-origin"
@@ -427,7 +427,7 @@ exports[`Designer snapshot 1`] = `
             <div
               class="scena-guides-manager scena-guides-vertical rCS1c864qp"
               data-styled-id="rCS1c864qp"
-              style="position: absolute; top: 0px; left: -30px; height: 1122.5196850527px; width: 30px; background: rgb(51, 51, 51);"
+              style="position: absolute; top: 0px; left: -30px; height: 1122.52px; width: 30px; background: rgb(51, 51, 51);"
             >
               <div
                 class="scena-guides-guide-origin"
@@ -456,59 +456,59 @@ exports[`Designer snapshot 1`] = `
               data-able-rotatable="true"
               data-able-snappable="true"
               data-styled-id="rCS1bhdyl6"
-              style="position: absolute; display: none; visibility: visible; transform: translate3d(0px, 0px, 0); --zoom: 1; --zoompx: 1px; --moveable-color: #1677ff;"
+              style="position: absolute; display: none; visibility: visible; transform: translate3d(0px, 0px, 0px); --zoom: 1; --zoompx: 1px; --moveable-color: #1677ff;"
             >
               <div
                 class="moveable-control moveable-direction moveable-n moveable-resizable"
                 data-direction="n"
                 data-rotation="0"
-                style="transform: translateZ(0px) translate(0px, 0px) rotate(0rad) scale(1);"
+                style="transform: translateZ(0px) translate(0px) rotate(0rad) scale(1);"
               />
               <div
                 class="moveable-control moveable-direction moveable-w moveable-resizable"
                 data-direction="w"
                 data-rotation="90"
-                style="transform: translateZ(0px) translate(0px, 0px) rotate(0rad) scale(1);"
+                style="transform: translateZ(0px) translate(0px) rotate(0rad) scale(1);"
               />
               <div
                 class="moveable-control moveable-direction moveable-s moveable-resizable"
                 data-direction="s"
                 data-rotation="0"
-                style="transform: translateZ(0px) translate(0px, 0px) rotate(0rad) scale(1);"
+                style="transform: translateZ(0px) translate(0px) rotate(0rad) scale(1);"
               />
               <div
                 class="moveable-control moveable-direction moveable-e moveable-resizable"
                 data-direction="e"
                 data-rotation="90"
-                style="transform: translateZ(0px) translate(0px, 0px) rotate(0rad) scale(1);"
+                style="transform: translateZ(0px) translate(0px) rotate(0rad) scale(1);"
               />
               <div
                 class="moveable-control moveable-direction moveable-nw moveable-resizable"
                 data-direction="nw"
                 data-rotation="135"
-                style="transform: translateZ(0px) translate(0px, 0px) rotate(0rad) scale(1);"
+                style="transform: translateZ(0px) translate(0px) rotate(0rad) scale(1);"
               />
               <div
                 class="moveable-control moveable-direction moveable-ne moveable-resizable"
                 data-direction="ne"
                 data-rotation="45"
-                style="transform: translateZ(0px) translate(0px, 0px) rotate(0rad) scale(1);"
+                style="transform: translateZ(0px) translate(0px) rotate(0rad) scale(1);"
               />
               <div
                 class="moveable-control moveable-direction moveable-sw moveable-resizable"
                 data-direction="sw"
                 data-rotation="45"
-                style="transform: translateZ(0px) translate(0px, 0px) rotate(0rad) scale(1);"
+                style="transform: translateZ(0px) translate(0px) rotate(0rad) scale(1);"
               />
               <div
                 class="moveable-control moveable-direction moveable-se moveable-resizable"
                 data-direction="se"
                 data-rotation="135"
-                style="transform: translateZ(0px) translate(0px, 0px) rotate(0rad) scale(1);"
+                style="transform: translateZ(0px) translate(0px) rotate(0rad) scale(1);"
               />
               <div
                 class="moveable-rotation"
-                style="transform: translate(-50%) translate(0px, 0px) rotate(0rad);"
+                style="transform: translate(-50%) translate(0px) rotate(0rad);"
               >
                 <div
                   class="moveable-line moveable-rotation-line"
@@ -521,42 +521,42 @@ exports[`Designer snapshot 1`] = `
               </div>
               <div
                 class="moveable-control moveable-origin"
-                style="transform: translateZ(0px) translate(0px, 0px) rotate(0rad) scale(1);"
+                style="transform: translateZ(0px) translate(0px) rotate(0rad) scale(1);"
               />
               <div
                 class="moveable-line moveable-direction"
                 data-direction=""
                 data-line-key="render-line-0"
                 data-rotation="-1"
-                style="transform: translateY(-50%) translate(-0.5px, 0px) rotate(0rad) scaleY(1); width: 1px; --moveable-color: #1677ff;"
+                style="transform: translateY(-50%) translate(-0.5px) rotate(0rad) scaleY(1); width: 1px; --moveable-color: #1677ff;"
               />
               <div
                 class="moveable-line moveable-direction"
                 data-direction=""
                 data-line-key="render-line-1"
                 data-rotation="-1"
-                style="transform: translateY(-50%) translate(0px, -0.5px) rotate(1.5707963267948966rad) scaleY(1); width: 1px; --moveable-color: #1677ff;"
+                style="transform: translateY(-50%) translate(0px, -0.5px) rotate(1.5708rad) scaleY(1); width: 1px; --moveable-color: #1677ff;"
               />
               <div
                 class="moveable-line moveable-direction"
                 data-direction=""
                 data-line-key="render-line-2"
                 data-rotation="-1"
-                style="transform: translateY(-50%) translate(0.5px, 0px) rotate(3.141592653589793rad) scaleY(1); width: 1px; --moveable-color: #1677ff;"
+                style="transform: translateY(-50%) translate(0.5px) rotate(3.14159rad) scaleY(1); width: 1px; --moveable-color: #1677ff;"
               />
               <div
                 class="moveable-line moveable-direction"
                 data-direction=""
                 data-line-key="render-line-3"
                 data-rotation="-1"
-                style="transform: translateY(-50%) translate(0px, 0.5px) rotate(4.71238898038469rad) scaleY(1); width: 1px; --moveable-color: #1677ff;"
+                style="transform: translateY(-50%) translate(0px, 0.5px) rotate(4.71239rad) scaleY(1); width: 1px; --moveable-color: #1677ff;"
               />
             </div>
             <div>
               <div
                 class="selectable"
                 id="3"
-                style="position: absolute; cursor: pointer; height: 56.692913386499995px; width: 377.95275591px; top: 75.590551182px; left: 75.590551182px; transform: rotate(0deg); opacity: 1; outline: 1px dashed #1677ff;"
+                style="position: absolute; cursor: pointer; height: 56.6929px; width: 377.953px; top: 75.5906px; left: 75.5906px; transform: rotate(0deg); opacity: 1; outline: 1px dashed rgb(22, 119, 255);"
                 title="field1"
               >
                 <div
@@ -567,7 +567,7 @@ exports[`Designer snapshot 1`] = `
                   >
                     <div
                       id="text-3"
-                      style="font-family: inherit; color: rgb(0, 0, 0); font-size: 30pt; letter-spacing: 0pt; line-height: 1em; text-align: left; white-space: pre; word-break: normal; resize: none; border: medium; outline: none; margin-bottom: 0px; padding-top: 3.436640625px; background-color: transparent; height: 100%;"
+                      style="font-family: inherit; color: rgb(0, 0, 0); font-size: 30pt; letter-spacing: 0pt; line-height: 1em; text-align: left; white-space: pre; word-break: normal; resize: none; border: medium; outline: medium; margin-bottom: 0px; padding-top: 3.43664px; background-color: transparent; height: 100%;"
                     >
                       <span
                         data-pdfme-wrap-line=""
@@ -591,7 +591,7 @@ exports[`Designer snapshot 1`] = `
               <div
                 class="selectable"
                 id="4"
-                style="position: absolute; cursor: pointer; height: 151.181102364px; width: 377.95275591px; top: 132.2834645685px; left: 75.590551182px; transform: rotate(0deg); opacity: 1; outline: 1px dashed #1677ff;"
+                style="position: absolute; cursor: pointer; height: 151.181px; width: 377.953px; top: 132.283px; left: 75.5906px; transform: rotate(0deg); opacity: 1; outline: 1px dashed rgb(22, 119, 255);"
                 title="field2"
               >
                 <div
@@ -627,7 +627,7 @@ exports[`Designer snapshot 1`] = `
       aria-live="assertive"
       id="6"
       role="status"
-      style="position: fixed; top: 0px; left: 0px; width: 1px; height: 1px; margin: -1px; border: 0px; padding: 0px; overflow: hidden; clip: rect(0px); clip-path: inset(100%); white-space: nowrap;"
+      style="position: fixed; top: 0px; left: 0px; width: 1px; height: 1px; margin: -1px; border: 0px; padding: 0px; overflow: hidden; clip: rect(0px 0px 0px 0px); clip-path: inset(100%); white-space: nowrap;"
     />
   </div>
 </div>
