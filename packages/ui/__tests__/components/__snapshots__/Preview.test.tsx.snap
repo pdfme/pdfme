@@ -14,7 +14,7 @@ exports[`Preview(as Form) snapshot 1`] = `
     >
       <div
         class="pdfme-ui-control-bar"
-        style="display: inline-flex; align-items: center; justify-content: center; position: relative; z-index: 1; min-height: 40px; max-width: 100%; box-sizing: border-box; padding: 4px 12px; column-gap: 8px; row-gap: 4px; flex-wrap: wrap; border-radius: 6px; background-color: rgba(0, 0, 0, 0.45); pointer-events: auto;"
+        style="display: inline-flex; align-items: center; justify-content: center; position: relative; z-index: 1; min-height: 40px; max-width: 100%; box-sizing: border-box; padding: 4px 12px; gap: 4px 8px; flex-wrap: wrap; border-radius: 6px; background-color: rgba(0, 0, 0, 0.45); pointer-events: auto;"
       >
         <div
           class="pdfme-ui-zoom"
@@ -79,16 +79,16 @@ exports[`Preview(as Form) snapshot 1`] = `
       style="width: 1200px; height: 1200px; position: relative; overflow: auto;"
     >
       <div
-        style="transform: scale(1); transform-origin: top left; height: 1px; width: 1px;"
+        style="transform: scale(1); transform-origin: left top; height: 1px; width: 1px;"
       >
         <div
-          style="font-family: "Roboto"; top: 20px; left: 203.14960629450002px; position: relative; background-image: url("data:image/png;base64,a..."); background-size: 793.700787411px 1122.5196850527px; width: 793.700787411px; height: 1122.5196850527px;"
+          style="font-family: Roboto; top: 20px; left: 203.15px; position: relative; background-image: url("data:image/png;base64,a..."); background-size: 793.701px 1122.52px; width: 793.701px; height: 1122.52px;"
         >
           <div>
             <div
               class="selectable"
               id="1"
-              style="position: absolute; cursor: pointer; height: 56.692913386499995px; width: 377.95275591px; top: 75.590551182px; left: 75.590551182px; transform: rotate(0deg); opacity: 1; outline: 1px dashed #1677ff;"
+              style="position: absolute; cursor: pointer; height: 56.6929px; width: 377.953px; top: 75.5906px; left: 75.5906px; transform: rotate(0deg); opacity: 1; outline: 1px dashed rgb(22, 119, 255);"
               title="field1"
             >
               <div
@@ -99,7 +99,7 @@ exports[`Preview(as Form) snapshot 1`] = `
                 >
                   <div
                     id="text-1"
-                    style="font-family: inherit; color: rgb(0, 0, 0); font-size: 30pt; letter-spacing: 0pt; line-height: 1em; text-align: left; white-space: pre-wrap; word-break: break-word; resize: none; border: medium; outline: none; margin-bottom: 0px; padding-top: 3.436640625px; background-color: transparent; height: 100%;"
+                    style="font-family: inherit; color: rgb(0, 0, 0); font-size: 30pt; letter-spacing: 0pt; line-height: 1em; text-align: left; white-space: pre-wrap; word-break: break-word; resize: none; border: medium; outline: medium; margin-bottom: 0px; padding-top: 3.43664px; background-color: transparent; height: 100%;"
                     tabindex="100"
                   />
                 </div>
@@ -110,7 +110,7 @@ exports[`Preview(as Form) snapshot 1`] = `
             <div
               class="selectable"
               id="2"
-              style="position: absolute; cursor: pointer; height: 151.181102364px; width: 377.95275591px; top: 132.2834645685px; left: 75.590551182px; transform: rotate(0deg); opacity: 1; outline: 1px dashed #1677ff;"
+              style="position: absolute; cursor: pointer; height: 151.181px; width: 377.953px; top: 132.283px; left: 75.5906px; transform: rotate(0deg); opacity: 1; outline: 1px dashed rgb(22, 119, 255);"
               title="field2"
             >
               <div
@@ -153,7 +153,7 @@ exports[`Preview(as Viewer) snapshot 1`] = `
     >
       <div
         class="pdfme-ui-control-bar"
-        style="display: inline-flex; align-items: center; justify-content: center; position: relative; z-index: 1; min-height: 40px; max-width: 100%; box-sizing: border-box; padding: 4px 12px; column-gap: 8px; row-gap: 4px; flex-wrap: wrap; border-radius: 6px; background-color: rgba(0, 0, 0, 0.45); pointer-events: auto;"
+        style="display: inline-flex; align-items: center; justify-content: center; position: relative; z-index: 1; min-height: 40px; max-width: 100%; box-sizing: border-box; padding: 4px 12px; gap: 4px 8px; flex-wrap: wrap; border-radius: 6px; background-color: rgba(0, 0, 0, 0.45); pointer-events: auto;"
       >
         <div
           class="pdfme-ui-zoom"
@@ -218,16 +218,16 @@ exports[`Preview(as Viewer) snapshot 1`] = `
       style="width: 1200px; height: 1200px; position: relative; overflow: auto;"
     >
       <div
-        style="transform: scale(1); transform-origin: top left; height: 1px; width: 1px;"
+        style="transform: scale(1); transform-origin: left top; height: 1px; width: 1px;"
       >
         <div
-          style="font-family: "Roboto"; top: 20px; left: 203.14960629450002px; position: relative; background-image: url("data:image/png;base64,a..."); background-size: 793.700787411px 1122.5196850527px; width: 793.700787411px; height: 1122.5196850527px;"
+          style="font-family: Roboto; top: 20px; left: 203.15px; position: relative; background-image: url("data:image/png;base64,a..."); background-size: 793.701px 1122.52px; width: 793.701px; height: 1122.52px;"
         >
           <div>
             <div
               class="selectable"
               id="1"
-              style="position: absolute; cursor: pointer; height: 56.692913386499995px; width: 377.95275591px; top: 75.590551182px; left: 75.590551182px; transform: rotate(0deg); opacity: 1; outline: transparent;"
+              style="position: absolute; cursor: pointer; height: 56.6929px; width: 377.953px; top: 75.5906px; left: 75.5906px; transform: rotate(0deg); opacity: 1; outline: transparent;"
               title="field1"
             >
               <div
@@ -238,7 +238,7 @@ exports[`Preview(as Viewer) snapshot 1`] = `
                 >
                   <div
                     id="text-1"
-                    style="font-family: inherit; color: rgb(0, 0, 0); font-size: 30pt; letter-spacing: 0pt; line-height: 1em; text-align: left; white-space: pre; word-break: normal; resize: none; border: medium; outline: none; margin-bottom: 0px; padding-top: 3.436640625px; background-color: transparent; height: 100%;"
+                    style="font-family: inherit; color: rgb(0, 0, 0); font-size: 30pt; letter-spacing: 0pt; line-height: 1em; text-align: left; white-space: pre; word-break: normal; resize: none; border: medium; outline: medium; margin-bottom: 0px; padding-top: 3.43664px; background-color: transparent; height: 100%;"
                   >
                     <span
                       data-pdfme-wrap-line=""
@@ -274,7 +274,7 @@ exports[`Preview(as Viewer) snapshot 1`] = `
             <div
               class="selectable"
               id="2"
-              style="position: absolute; cursor: pointer; height: 151.181102364px; width: 377.95275591px; top: 132.2834645685px; left: 75.590551182px; transform: rotate(0deg); opacity: 1; outline: transparent;"
+              style="position: absolute; cursor: pointer; height: 151.181px; width: 377.953px; top: 132.283px; left: 75.5906px; transform: rotate(0deg); opacity: 1; outline: transparent;"
               title="field2"
             >
               <div
