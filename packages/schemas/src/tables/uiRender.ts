@@ -143,14 +143,21 @@ const drawBorder = (
   }
 };
 
+type EditingPosition = { section: RowType['section']; rowIndex: number; colIndex: number };
+
+const editingPositions = new WeakMap<HTMLElement, EditingPosition>();
+const resetEditingPosition = (rootElement: HTMLElement) => {
+  editingPositions.delete(rootElement);
+  clearImagePickerRequest();
+};
+
 const renderRowUi = (args: {
   rows: RowType[];
   arg: UIRenderProps<TableSchema>;
-  editingPosition: { rowIndex: number; colIndex: number };
-  onChangeEditingPosition: (position: { rowIndex: number; colIndex: number }) => void;
+  onChangeEditingPosition: (position: EditingPosition) => void;
   offsetY?: number;
 }) => {
-  const { rows, arg, onChangeEditingPosition, offsetY = 0, editingPosition } = args;
+  const { rows, arg, onChangeEditingPosition, offsetY = 0 } = args;
   const value = JSON.parse(arg.value || '[]') as string[][];
 
   let rowOffsetY = offsetY;
@@ -178,18 +185,22 @@ const renderRowUi = (args: {
           ? 'text'
           : 'default';
 
+      const isActiveCell = () => {
+        const position = editingPositions.get(arg.rootElement);
+        return (
+          position?.section === section &&
+          position.rowIndex === rowIndex &&
+          position.colIndex === colIndex
+        );
+      };
+
       div.addEventListener('click', () => {
-        if (arg.mode === 'viewer') return;
+        if (arg.mode === 'viewer' || isActiveCell()) return;
         const enteringEmptyImageCell =
-          cell.isImage() &&
-          section === 'body' &&
-          imageCellEditable &&
-          cell.raw === '' &&
-          (editingPosition.rowIndex !== rowIndex || editingPosition.colIndex !== colIndex);
-        onChangeEditingPosition({ rowIndex, colIndex });
-        // uiRender awaits table layout before painting, so this request is set after
-        // the editing-position reset inside onChangeEditingPosition and is still
-        // waiting when the editor mounts.
+          cell.isImage() && section === 'body' && imageCellEditable && cell.raw === '';
+        onChangeEditingPosition({ section, rowIndex, colIndex });
+        // The change handler clears the previous request. Layout is async, so
+        // the new request is ready by the time the editor mounts.
         if (enteringEmptyImageCell) {
           requestImagePicker({
             rowIndex,
@@ -199,8 +210,7 @@ const renderRowUi = (args: {
         }
       });
       arg.rootElement.appendChild(div);
-      const isEditing =
-        editingPosition.rowIndex === rowIndex && editingPosition.colIndex === colIndex;
+      const isEditing = isActiveCell();
       let mode: Mode = 'viewer';
       if (arg.mode === 'form') {
         mode = section === 'body' && isEditing && !arg.schema.readOnly ? 'designer' : 'viewer';
@@ -216,8 +226,8 @@ const renderRowUi = (args: {
       void cellUiRender({
         ...arg,
         stopEditing: () => {
-          if (arg.mode === 'form') {
-            resetEditingPosition();
+          if (arg.mode === 'form' && isActiveCell()) {
+            resetEditingPosition(arg.rootElement);
           }
         },
         mode,
@@ -257,16 +267,6 @@ const renderRowUi = (args: {
   });
 };
 
-const headEditingPosition = { rowIndex: -1, colIndex: -1 };
-const bodyEditingPosition = { rowIndex: -1, colIndex: -1 };
-const resetEditingPosition = () => {
-  headEditingPosition.rowIndex = -1;
-  headEditingPosition.colIndex = -1;
-  bodyEditingPosition.rowIndex = -1;
-  bodyEditingPosition.colIndex = -1;
-  clearImagePickerRequest();
-};
-
 export const uiRender = async (arg: UIRenderProps<TableSchema>) => {
   const { rootElement, onChange, schema, value, mode, scale } = arg;
   noteRenderingTable(schema);
@@ -278,13 +278,9 @@ export const uiRender = async (arg: UIRenderProps<TableSchema>) => {
 
   rootElement.innerHTML = '';
 
-  const handleChangeEditingPosition = (
-    newPosition: { rowIndex: number; colIndex: number },
-    editingPosition: { rowIndex: number; colIndex: number },
-  ) => {
-    resetEditingPosition();
-    editingPosition.rowIndex = newPosition.rowIndex;
-    editingPosition.colIndex = newPosition.colIndex;
+  const handleChangeEditingPosition = (position: EditingPosition) => {
+    clearImagePickerRequest();
+    editingPositions.set(rootElement, position);
     void uiRender(arg);
   };
 
@@ -292,8 +288,7 @@ export const uiRender = async (arg: UIRenderProps<TableSchema>) => {
     renderRowUi({
       rows: table.head,
       arg,
-      editingPosition: headEditingPosition,
-      onChangeEditingPosition: (p) => handleChangeEditingPosition(p, headEditingPosition),
+      onChangeEditingPosition: handleChangeEditingPosition,
     });
   }
 
@@ -301,10 +296,7 @@ export const uiRender = async (arg: UIRenderProps<TableSchema>) => {
   renderRowUi({
     rows: table.body,
     arg,
-    editingPosition: bodyEditingPosition,
-    onChangeEditingPosition: (p) => {
-      handleChangeEditingPosition(p, bodyEditingPosition);
-    },
+    onChangeEditingPosition: handleChangeEditingPosition,
     offsetY,
   });
 
@@ -452,7 +444,7 @@ export const uiRender = async (arg: UIRenderProps<TableSchema>) => {
       const nextColumnRight = offsetX - px2mm(lineWidth) + table.columns[i + 1].width;
 
       dragHandle.addEventListener('mousedown', (e) => {
-        resetEditingPosition();
+        resetEditingPosition(rootElement);
         const handle = e.target as HTMLDivElement;
         dragHandle.removeEventListener('mouseover', setColor);
         dragHandle.removeEventListener('mouseout', resetColor);
@@ -500,7 +492,7 @@ export const uiRender = async (arg: UIRenderProps<TableSchema>) => {
   }
 
   if (mode === 'viewer') {
-    resetEditingPosition();
+    resetEditingPosition(rootElement);
   }
 
   const tableHeight = showHead ? table.getHeight() : table.getBodyHeight();
