@@ -128,7 +128,7 @@ const LOCALE_MAP: Record<string, Locale> = {
 };
 
 export const getAirDatepickerLocale = (locale: string) => {
-  const data = LOCALE_MAP[locale];
+  const data = LOCALE_MAP[locale === 'pt-BR' ? 'pt-Br' : locale];
   if (!data) {
     throw new Error(`Unsupported locale: ${locale}`);
   }
