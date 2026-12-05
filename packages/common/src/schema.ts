@@ -13,6 +13,7 @@ const langs = [
   'it',
   'de',
   'es',
+  'pt-BR',
   'fr',
 ] as const;
 
