@@ -11,6 +11,11 @@ describe('Lang schema', () => {
     expect(UIOptions.parse({ lang: 'tr' }).lang).toBe('tr');
   });
 
+  test('accepts Brazilian Portuguese', () => {
+    expect(Lang.parse('pt-BR')).toBe('pt-BR');
+    expect(UIOptions.parse({ lang: 'pt-BR' }).lang).toBe('pt-BR');
+  });
+
   test('rejects unknown language codes', () => {
     expect(() => Lang.parse('zh-HK')).toThrow();
   });

@@ -57,6 +57,10 @@ describe('date format normalization', () => {
     expect(zhTW.formatLocale.code).toBe('zh-TW');
   });
 
+  it('maps Brazilian Portuguese to the existing date locale data', () => {
+    expect(getAirDatepickerLocale('pt-BR')).toBe(getAirDatepickerLocale('pt-Br'));
+  });
+
   it('backfills invalid dateTime formats in the prop panel', () => {
     const changeSchemas = vi.fn();
     const schema = dateTime.propPanel.schema as (arg: Record<string, unknown>) => unknown;

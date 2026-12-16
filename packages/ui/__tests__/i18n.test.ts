@@ -13,6 +13,7 @@ const supportedLangs: Lang[] = [
   'it',
   'de',
   'es',
+  'pt-BR',
   'fr',
 ];
 
