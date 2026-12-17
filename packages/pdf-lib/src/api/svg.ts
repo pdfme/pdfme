@@ -844,6 +844,17 @@ const parseHTMLNode = (
       node.tagName = 'path';
       node.attributes.d = `M${node.attributes.points}Z`;
       delete node.attributes.points;
+    } else if (node.tagName === 'polyline') {
+      const points = node.attributes.points?.trim();
+      if (!points) return [];
+      const coordinates = points.split(/[\s,]+/).map(Number);
+      if (coordinates.some((coordinate) => !Number.isFinite(coordinate))) return [];
+      // SVG ignores an unmatched final coordinate.
+      if (coordinates.length % 2 !== 0) coordinates.pop();
+      if (coordinates.length < 2) return [];
+      node.tagName = 'path';
+      node.attributes.d = `M${coordinates.join(' ')}`;
+      delete node.attributes.points;
     }
     const attributes = parseAttributes(node, inherited, matrix, options);
     const svgAttributes = {
