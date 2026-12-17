@@ -176,6 +176,151 @@ describe('PDFPage.drawSvg', () => {
     expect(content).not.toContain('[] 0 d');
   });
 
+  it.each(['0,0 10,5 20,0', '0 0\t10 5\n20 0', '0,0 1E1,5 20,0 99'])(
+    'renders polyline points %s as an open path',
+    async (points) => {
+      const pdfDoc = await PDFDocument.create();
+      const page = pdfDoc.addPage([100, 100]);
+      const expectedPage = pdfDoc.addPage([100, 100]);
+      const closedPage = pdfDoc.addPage([100, 100]);
+      const svg = (shape: string) =>
+        `<svg width="40" height="40">
+          <g transform="translate(2 3)" fill="none" stroke="#112233" stroke-width="2" stroke-dasharray="4 2">
+            ${shape}
+          </g>
+        </svg>`;
+
+      await page.drawSvg(svg(`<polyline points="${points}"/>`));
+      await expectedPage.drawSvg(svg('<path d="M0 0 L10 5 L20 0"/>'));
+      await closedPage.drawSvg(svg('<polygon points="0,0 10,5 20,0"/>'));
+
+      const content = getPageContent(page);
+      expect(content).toContain('10 5 l');
+      expect(content).toContain('20 0 l');
+      expect(content).toContain('[4 2] 0 d');
+      expect(content).toBe(getPageContent(expectedPage));
+      expect(content).not.toBe(getPageContent(closedPage));
+    },
+  );
+
+  it.each(['0,0 10-5 20,0', '0,0 1e1-5 20,0', '0,0 10+5 20,0'])(
+    'accepts adjacent signed polyline coordinates: %s',
+    async (points) => {
+      const pdfDoc = await PDFDocument.create();
+      const page = pdfDoc.addPage([100, 100]);
+      await page.drawSvg(
+        `<svg width="40" height="40"><polyline points="${points}" fill="none" stroke="blue" stroke-width="2"/></svg>`,
+      );
+      const content = getPageContent(page);
+      expect(content).toContain(points.includes('+5') ? '10 5 l' : '10 -5 l');
+      expect(content).toContain('20 0 l');
+      expect(content).toMatch(/\nS\n/);
+    },
+  );
+
+  it.each([
+    ['', '0 0 0 rg', 'f'],
+    ['fill="red" stroke="blue"', '1 w', 'B'],
+    ['fill="none" stroke="blue"', '1 w', 'S'],
+    ['fill="red" stroke="blue" stroke-width="0"', '1 0 0 rg', 'f'],
+    ['fill="red" stroke-width="2"', '1 0 0 rg', 'f'],
+  ])(
+    'paints a polyline according to its SVG fill and stroke: %s',
+    async (attributes, color, paint) => {
+      const pdfDoc = await PDFDocument.create();
+      const page = pdfDoc.addPage([100, 100]);
+      await page.drawSvg(
+        `<svg width="20" height="20"><polyline points="0,0 10,0 10,10" ${attributes}/></svg>`,
+      );
+      const content = getPageContent(page);
+      expect(content).toContain(color);
+      expect(content).toContain(`10 10 l\n${paint}\n`);
+      if (paint === 'B' || paint === 'S') expect(content).toContain('0 0 1 RG');
+      else expect(content).not.toContain(' RG\n');
+    },
+  );
+
+  it.each(['fill="none"', 'style="fill: none"'])(
+    'clears inherited fill when polyline declares %s',
+    async (attributes) => {
+      const pdfDoc = await PDFDocument.create();
+      const page = pdfDoc.addPage([100, 100]);
+      await page.drawSvg(
+        `<svg width="20" height="20"><g fill="red" stroke="blue" stroke-width="2"><polyline points="0,0 10,0 10,10" ${attributes}/></g></svg>`,
+      );
+      const content = getPageContent(page);
+      expect(content).not.toContain(' rg\n');
+      expect(content).toContain('10 10 l\nS\n');
+    },
+  );
+
+  it('clears inherited stroke including from a parent group', async () => {
+    const pdfDoc = await PDFDocument.create();
+    const page = pdfDoc.addPage([100, 100]);
+    await page.drawSvg(
+      `<svg width="20" height="20"><g fill="red" stroke="blue" stroke-width="2"><g stroke="none"><polyline points="0,0 10,0 10,10"/></g></g></svg>`,
+    );
+    const content = getPageContent(page);
+    expect(content).not.toContain(' RG\n');
+    expect(content).toContain('10 10 l\nf\n');
+  });
+
+  it('lets a child explicitly re-enable paint disabled by its parent', async () => {
+    const pdfDoc = await PDFDocument.create();
+    const page = pdfDoc.addPage([100, 100]);
+    await page.drawSvg(
+      `<svg width="20" height="20"><g fill="none" stroke="none"><polyline points="0,0 10,0 10,10" fill="red" stroke="blue"/></g></svg>`,
+    );
+    const content = getPageContent(page);
+    expect(content).toContain('1 0 0 rg');
+    expect(content).toContain('0 0 1 RG');
+    expect(content).toContain('10 10 l\nB\n');
+  });
+
+  it('maps a polyline default fill using the SVG color mapper', async () => {
+    const pdfDoc = await PDFDocument.create();
+    const page = pdfDoc.addPage([100, 100]);
+    const mapColor = vi.fn(() => ({ color: cmyk(0, 0, 0, 1) }));
+    await page.drawSvg('<svg width="20" height="20"><polyline points="0,0 10,0 10,10"/></svg>', {
+      mapColor,
+    });
+    expect(getPageContent(page)).toContain('0 0 0 1 k');
+    expect(mapColor).toHaveBeenCalledWith(
+      expect.objectContaining({ color: '#000000', kind: 'fill' }),
+    );
+  });
+
+  it.each(['fill="none" stroke="none"', 'fill="none" stroke="blue" stroke-width="0"'])(
+    'does not draw an unpainted polyline: %s',
+    async (attributes) => {
+      const pdfDoc = await PDFDocument.create();
+      const page = pdfDoc.addPage([100, 100]);
+      await page.drawSvg(
+        `<svg width="20" height="20"><polyline points="0,0 10,0 10,10" ${attributes}/></svg>`,
+      );
+      expect(getPageContent(page)).toBe('');
+    },
+  );
+
+  it('ignores polylines with missing or non-numeric points', async () => {
+    const pdfDoc = await PDFDocument.create();
+    const page = pdfDoc.addPage([100, 100]);
+
+    await page.drawSvg(
+      `<svg width="20" height="20">
+        <polyline stroke="#000"/>
+        <polyline points="" stroke="#000"/>
+        <polyline points="0" stroke="#000"/>
+        <polyline points="0,0 invalid,10" stroke="#000"/>
+        <polyline points="0,0 0x10,5" stroke="#000"/>
+        <polyline points="0,0 1e999,5" stroke="#000"/>
+        <polyline points="0,0 10,,5" stroke="#000"/>
+      </svg>`,
+    );
+
+    expect(getPageContent(page)).toBe('');
+  });
+
   it('inherits dash patterns from groups and lets children reset them', async () => {
     const pdfDoc = await PDFDocument.create();
     const page = pdfDoc.addPage([100, 100]);

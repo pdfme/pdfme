@@ -35,6 +35,9 @@ type InheritedAttributes = {
   width: number;
   height: number;
   fill?: Color;
+  // Track explicit no-paint values separately from missing paint for polylines.
+  fillDisabled?: boolean;
+  strokeDisabled?: boolean;
   fillOpacity?: number;
   stroke?: Color;
   strokeWidth?: number;
@@ -557,13 +560,20 @@ const parseAttributes = (
   const style = parseStyles(attributes.style);
   const widthRaw = styleOrAttribute(attributes, style, 'width', '');
   const heightRaw = styleOrAttribute(attributes, style, 'height', '');
-  const fillRaw = parseColor(styleOrAttribute(attributes, style, 'fill'), 'fill', options, {
+  const fillValue = styleOrAttribute(attributes, style, 'fill');
+  const strokeValue = styleOrAttribute(attributes, style, 'stroke');
+  const isDisabledPaint = (value: string | undefined) =>
+    value !== undefined &&
+    ['none', 'transparent'].includes(stripImportantSuffix(value).toLowerCase());
+  const fillDisabled = isDisabledPaint(fillValue);
+  const strokeDisabled = isDisabledPaint(strokeValue);
+  const fillRaw = parseColor(fillDisabled ? 'none' : fillValue, 'fill', options, {
     color: inherited.fill,
     opacity: inherited.fillOpacity,
   });
   const fillOpacityRaw = styleOrAttribute(attributes, style, 'fill-opacity');
   const opacityRaw = styleOrAttribute(attributes, style, 'opacity');
-  const strokeRaw = parseColor(styleOrAttribute(attributes, style, 'stroke'), 'stroke', options, {
+  const strokeRaw = parseColor(strokeDisabled ? 'none' : strokeValue, 'stroke', options, {
     color: inherited.stroke,
     opacity: inherited.strokeOpacity,
   });
@@ -598,6 +608,8 @@ const parseAttributes = (
     fontWeight: fontWeightRaw || inherited.fontWeight,
     fontSize: parseFloatValue(fontSizeRaw) ?? inherited.fontSize,
     fill: fillRaw?.rgb || inherited.fill,
+    fillDisabled: fillDisabled || (!fillRaw && inherited.fillDisabled),
+    strokeDisabled: strokeDisabled || (!strokeRaw && inherited.strokeDisabled),
     fillOpacity:
       parseFloatValue(fillOpacityRaw || opacityRaw || fillRaw?.alpha) ?? inherited.fillOpacity,
     fillRule: FillRuleMap[fillRuleRaw] || inherited.fillRule,
@@ -814,6 +826,39 @@ const getAspectRatioTransformation = (
   };
 };
 
+/** Parse SVG numbers, including adjacent signs and exponents, without skipping invalid text. */
+const parsePolylinePoints = (points: string | undefined): number[] => {
+  if (!points) return [];
+  const input = points.trim();
+  const number = /[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?/y;
+  const coordinates: number[] = [];
+  let offset = 0;
+  while (offset < input.length) {
+    number.lastIndex = offset;
+    const match = number.exec(input);
+    if (!match) return [];
+    const coordinate = Number(match[0]);
+    if (!Number.isFinite(coordinate)) return [];
+    coordinates.push(coordinate);
+    offset = number.lastIndex;
+    let separated = false;
+    while (offset < input.length && /[\t\n\r ]/.test(input[offset])) {
+      separated = true;
+      offset++;
+    }
+    if (input[offset] === ',') {
+      separated = true;
+      offset++;
+      while (offset < input.length && /[\t\n\r ]/.test(input[offset])) offset++;
+      if (offset === input.length) return [];
+    }
+    if (offset < input.length && !separated && !/[+.-]/.test(input[offset])) return [];
+  }
+  // An unmatched final coordinate does not form a point.
+  if (coordinates.length % 2 !== 0) coordinates.pop();
+  return coordinates;
+};
+
 const parseHTMLNode = (
   node: Node,
   inherited: InheritedAttributes,
@@ -840,9 +885,16 @@ const parseHTMLNode = (
       options,
     );
   } else {
+    const isPolyline = node.tagName === 'polyline';
     if (node.tagName === 'polygon') {
       node.tagName = 'path';
       node.attributes.d = `M${node.attributes.points}Z`;
+      delete node.attributes.points;
+    } else if (isPolyline) {
+      const coordinates = parsePolylinePoints(node.attributes.points);
+      if (coordinates.length < 2) return [];
+      node.tagName = 'path';
+      node.attributes.d = `M${coordinates.join(' ')}`;
       delete node.attributes.points;
     }
     const attributes = parseAttributes(node, inherited, matrix, options);
@@ -857,6 +909,31 @@ const parseHTMLNode = (
       matrix: attributes.matrix,
       clipSpaces,
     };
+    if (isPolyline) {
+      // Resolve SVG paint before passing the open path to drawSvgPath. Keep the
+      // existing paint behavior for polygons and the other supported elements.
+      const defaultFill =
+        !svgAttributes.fillDisabled && !svgAttributes.fill
+          ? parseColor('#000000', 'fill', options)
+          : undefined;
+      svgAttributes.fill = svgAttributes.fillDisabled
+        ? undefined
+        : (svgAttributes.fill ?? defaultFill?.rgb);
+      svgAttributes.fillOpacity ??= parseFloatValue(defaultFill?.alpha);
+      const strokeWidth = svgAttributes.strokeWidth ?? 1;
+      if (
+        svgAttributes.strokeDisabled ||
+        !svgAttributes.stroke ||
+        !Number.isFinite(strokeWidth) ||
+        strokeWidth <= 0
+      ) {
+        svgAttributes.stroke = undefined;
+        svgAttributes.strokeWidth = 0;
+      } else {
+        svgAttributes.strokeWidth = strokeWidth;
+      }
+      if (!svgAttributes.fill && !svgAttributes.stroke) return [];
+    }
     Object.assign(node, { svgAttributes });
     return [node as SVGElement];
   }
