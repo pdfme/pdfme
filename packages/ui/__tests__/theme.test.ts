@@ -86,6 +86,16 @@ describe('resolveTheme', () => {
     expect(token.colorBgElevated).toBe(dark.colorBgElevated);
   });
 
+  it('leaves the seed colors of defaultTheme to the dark algorithm', () => {
+    const host: ThemeConfig['token'] = { colorBgBase: '#141414' };
+    const merged: ThemeConfig = { ...defaultTheme, token: { ...defaultTheme.token, ...host } };
+    const token = antdTheme.getDesignToken(resolveTheme(merged, host));
+    const dark = antdTheme.getDesignToken({ ...merged, algorithm: antdTheme.darkAlgorithm });
+
+    expect(token.colorPrimary).toBe(dark.colorPrimary);
+    expect(token.colorPrimaryHover).toBe(dark.colorPrimaryHover);
+  });
+
   it('keeps values set by the host', () => {
     const resolved = resolveTheme({
       algorithm: antdTheme.defaultAlgorithm,

@@ -140,9 +140,10 @@ const keepSeedColors =
  * - antd's default algorithm derives borders and fills by darkening
  *   `colorBgBase`, which turns them near-black on a dark background. Use the
  *   dark algorithm when the host sets a dark background without an algorithm,
- *   and keep the seed colors (`colorPrimary`, `colorError`, ...) as they were
- *   passed, because the dark algorithm would otherwise replace them with
- *   its own palette.
+ *   and keep the seed colors (`colorPrimary`, `colorError`, ...) that the host
+ *   passed in `hostToken`, because the dark algorithm would otherwise replace
+ *   them with its own palette. Seeds that come from `defaultTheme` stay with
+ *   the dark algorithm.
  * - antd's placeholder color (`colorTextQuaternary`) is below the WCAG AA text
  *   contrast in both algorithms; use the secondary text color instead.
  * - antd's control border (`colorBorder`) is below the WCAG AA non-text
@@ -150,11 +151,14 @@ const keepSeedColors =
  *   against the control fill and the sidebar background.
  * Values the host sets explicitly are kept.
  */
-export const resolveTheme = (theme: ThemeConfig): ThemeConfig => {
+export const resolveTheme = (
+  theme: ThemeConfig,
+  hostToken: ThemeConfig['token'] = theme.token,
+): ThemeConfig => {
   const resolved: ThemeConfig = { ...theme, token: { ...theme.token } };
   if (!resolved.algorithm && isDarkBackground(resolved.token?.colorBgBase)) {
     const seeds = (Object.keys(SEED_COLORS) as (keyof typeof SEED_COLORS)[]).filter(
-      (name) => resolved.token?.[name],
+      (name) => hostToken?.[name],
     );
     resolved.algorithm = [antdTheme.darkAlgorithm, keepSeedColors(seeds)];
   }
