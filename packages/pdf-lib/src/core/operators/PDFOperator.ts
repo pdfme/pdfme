@@ -9,17 +9,24 @@ import PDFContext from '../PDFContext.js';
 import CharCodes from '../syntax/CharCodes.js';
 import { copyStringIntoBuffer } from '../../utils/index.js';
 
-export type PDFOperatorArg = string | PDFName | PDFArray | PDFNumber | PDFString | PDFHexString;
+export type PDFOperatorArg =
+  | number
+  | string
+  | PDFName
+  | PDFArray
+  | PDFNumber
+  | PDFString
+  | PDFHexString;
 
 class PDFOperator {
   static of = (name: PDFOperatorNames, args?: PDFOperatorArg[]) => new PDFOperator(name, args);
 
   private readonly name: PDFOperatorNames;
-  private readonly args: PDFOperatorArg[];
+  private readonly args: Exclude<PDFOperatorArg, number>[];
 
   private constructor(name: PDFOperatorNames, args?: PDFOperatorArg[]) {
     this.name = name;
-    this.args = args || [];
+    this.args = args?.map((arg) => (typeof arg === 'number' ? PDFNumber.of(arg) : arg)) ?? [];
   }
 
   clone(context?: PDFContext): PDFOperator {
