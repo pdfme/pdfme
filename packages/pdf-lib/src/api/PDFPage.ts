@@ -1526,6 +1526,7 @@ export default class PDFPage {
     assertOrUndefined(options.y, 'options.y', ['number']);
     assertOrUndefined(options.width, 'options.width', ['number']);
     assertOrUndefined(options.height, 'options.height', ['number']);
+    assertOrUndefined(options.fontSize, 'options.fontSize', ['number']);
     assertOrUndefined(options.mapColor, 'options.mapColor', [Function]);
 
     await drawSvg(this, svg, {
@@ -1534,6 +1535,7 @@ export default class PDFPage {
       fonts: options.fonts,
       width: options.width,
       height: options.height,
+      fontSize: options.fontSize,
       mapColor: options.mapColor,
     });
   }
