@@ -176,6 +176,49 @@ describe('PDFPage.drawSvg', () => {
     expect(content).not.toContain('[] 0 d');
   });
 
+  it.each(['0,0 10,5 20,0', '0 0\t10 5\n20 0', '0,0 1E1,5 20,0 99'])(
+    'renders polyline points %s as an open path',
+    async (points) => {
+      const pdfDoc = await PDFDocument.create();
+      const page = pdfDoc.addPage([100, 100]);
+      const expectedPage = pdfDoc.addPage([100, 100]);
+      const closedPage = pdfDoc.addPage([100, 100]);
+      const svg = (shape: string) =>
+        `<svg width="40" height="40">
+          <g transform="translate(2 3)" fill="none" stroke="#112233" stroke-width="2" stroke-dasharray="4 2">
+            ${shape}
+          </g>
+        </svg>`;
+
+      await page.drawSvg(svg(`<polyline points="${points}"/>`));
+      await expectedPage.drawSvg(svg('<path d="M0 0 L10 5 L20 0"/>'));
+      await closedPage.drawSvg(svg('<polygon points="0,0 10,5 20,0"/>'));
+
+      const content = getPageContent(page);
+      expect(content).toContain('10 5 l');
+      expect(content).toContain('20 0 l');
+      expect(content).toContain('[4 2] 0 d');
+      expect(content).toBe(getPageContent(expectedPage));
+      expect(content).not.toBe(getPageContent(closedPage));
+    },
+  );
+
+  it('ignores polylines with missing or non-numeric points', async () => {
+    const pdfDoc = await PDFDocument.create();
+    const page = pdfDoc.addPage([100, 100]);
+
+    await page.drawSvg(
+      `<svg width="20" height="20">
+        <polyline stroke="#000"/>
+        <polyline points="" stroke="#000"/>
+        <polyline points="0" stroke="#000"/>
+        <polyline points="0,0 invalid,10" stroke="#000"/>
+      </svg>`,
+    );
+
+    expect(getPageContent(page)).toBe('');
+  });
+
   it('inherits dash patterns from groups and lets children reset them', async () => {
     const pdfDoc = await PDFDocument.create();
     const page = pdfDoc.addPage([100, 100]);
