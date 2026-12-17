@@ -29,6 +29,10 @@ type Font = {
 - \*`fallback`: Setting it to true makes it the font to use if not set to a `fontName`. **Only one of the font objects must be set to true.**
 - \*`subset`: The default is true, but it can be set to false to set the font embedding to not subset. (This setting is for a bug in fontkit when embedding certain fonts with subsetting.)
 
+:::note
+In a browser, a font URL is fetched with `fetch`. A font on another origin must be served with an `Access-Control-Allow-Origin` header that allows your application's origin, otherwise generation fails with `Failed to fetch remote font data`. If you cannot change the font host's headers, serve the font from your application's origin or set `Uint8Array | ArrayBuffer` data instead.
+:::
+
 ```ts
 const font: Font = {
   serif: {
