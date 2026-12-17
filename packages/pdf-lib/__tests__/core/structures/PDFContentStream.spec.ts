@@ -1,4 +1,4 @@
-import { deflate } from 'pako';
+import { deflate, inflate } from 'pako';
 
 import {
   mergeIntoTypedArray,
@@ -113,5 +113,23 @@ describe(`PDFContentStream`, () => {
         '\nendstream ',
       ),
     );
+  });
+
+  it.each([false, true])(`preserves operators with raw numbers when encode is %s`, (encode) => {
+    const stream = PDFContentStream.of(
+      PDFDict.withContext(context),
+      [
+        pushGraphicsState(),
+        PDFOperator.of(Ops.ConcatTransformationMatrix, [1, 0, 0, 1, 12.5, -4]),
+        PDFOperator.of(Ops.AppendRectangle, [0, 0, 30, 20]),
+        PDFOperator.of(Ops.FillNonZero),
+        popGraphicsState(),
+      ],
+      encode,
+    );
+    const expected = typedArrayFor('q\n1 0 0 1 12.5 -4 cm\n0 0 30 20 re\nf\nQ\n');
+    const contents = stream.getContents();
+    expect(stream.getUnencodedContentsSize()).toBe(expected.length);
+    expect(encode ? inflate(contents) : contents).toEqual(expected);
   });
 });

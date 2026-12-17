@@ -1,4 +1,5 @@
 import {
+  PDFName,
   PDFNumber,
   PDFOperator,
   PDFOperatorNames as Ops,
@@ -73,5 +74,43 @@ describe(`PDFOperator`, () => {
     const buffer = new Uint8Array(op.sizeInBytes() + 3).fill(toCharCode(' '));
     expect(op.copyBytesInto(buffer, 2)).toBe(12);
     expect(buffer).toEqual(typedArrayFor('  25.43 -50 Td '));
+  });
+
+  it(`can serialize raw numeric arguments`, () => {
+    const op = PDFOperator.of(Ops.MoveText, [25.43, -50]);
+    const expected = '25.43 -50 Td';
+    expect(String(op)).toBe(expected);
+    expect(op.sizeInBytes()).toBe(expected.length);
+    const buffer = new Uint8Array(expected.length + 3).fill(toCharCode(' '));
+    expect(op.copyBytesInto(buffer, 2)).toBe(expected.length);
+    expect(buffer).toEqual(typedArrayFor(`  ${expected} `));
+  });
+
+  it(`uses PDF decimal notation for raw numbers, including after cloning`, () => {
+    const op = PDFOperator.of(Ops.ConcatTransformationMatrix, [1, 0, 0, 1, -2.5e-8, 1e21]);
+    const expected = '1 0 0 1 -0.000000025 1000000000000000000000 cm';
+    for (const operator of [op, op.clone()]) {
+      expect(String(operator)).toBe(expected);
+      expect(operator.sizeInBytes()).toBe(expected.length);
+      const buffer = new Uint8Array(expected.length);
+      expect(operator.copyBytesInto(buffer, 0)).toBe(expected.length);
+      expect(buffer).toEqual(typedArrayFor(expected));
+    }
+  });
+
+  it(`supports raw numbers alongside strings and PDF objects`, () => {
+    const operators = [
+      PDFOperator.of(Ops.SetFontAndSize, [PDFName.of('F1'), 12]),
+      PDFOperator.of(Ops.MoveText, ['-10', 20]),
+      PDFOperator.of(Ops.MoveTo, [PDFNumber.of(30), 40]),
+    ];
+    const expected = ['/F1 12 Tf', '-10 20 Td', '30 40 m'];
+    for (const [index, operator] of operators.entries()) {
+      expect(String(operator)).toBe(expected[index]);
+      expect(operator.sizeInBytes()).toBe(expected[index].length);
+      const buffer = new Uint8Array(expected[index].length);
+      expect(operator.copyBytesInto(buffer, 0)).toBe(buffer.length);
+      expect(buffer).toEqual(typedArrayFor(expected[index]));
+    }
   });
 });
