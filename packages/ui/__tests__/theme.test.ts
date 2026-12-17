@@ -60,8 +60,40 @@ describe('resolveTheme', () => {
   });
 
   it('uses the dark algorithm for a dark colorBgBase without an algorithm', () => {
-    expect(resolveTheme(darkTheme).algorithm).toBe(antdTheme.darkAlgorithm);
+    expect(resolveTheme(darkTheme).algorithm).toEqual([
+      antdTheme.darkAlgorithm,
+      expect.any(Function),
+    ]);
     expect(resolveTheme(defaultTheme).algorithm).toBeUndefined();
+  });
+
+  it('applies the seed colors of a dark theme as the host passed them', () => {
+    const input: ThemeConfig = {
+      token: { ...darkTheme.token, colorError: '#FFB4AA', colorLink: '#9ED3A3' },
+    };
+    const token = antdTheme.getDesignToken(resolveTheme(input));
+    const dark = antdTheme.getDesignToken({ ...input, algorithm: antdTheme.darkAlgorithm });
+
+    expect(token).toMatchObject({
+      colorPrimary: '#9ed3a3',
+      colorError: '#ffb4aa',
+      colorLink: '#9ed3a3',
+    });
+    expect(dark.colorPrimary).not.toBe('#9ed3a3');
+    // Colors the host did not pass, and the backgrounds of a family, stay with the dark algorithm.
+    expect(token.colorSuccess).toBe(dark.colorSuccess);
+    expect(token.colorPrimaryBg).toBe(dark.colorPrimaryBg);
+    expect(token.colorBgElevated).toBe(dark.colorBgElevated);
+  });
+
+  it('leaves the seed colors of defaultTheme to the dark algorithm', () => {
+    const host: ThemeConfig['token'] = { colorBgBase: '#141414' };
+    const merged: ThemeConfig = { ...defaultTheme, token: { ...defaultTheme.token, ...host } };
+    const token = antdTheme.getDesignToken(resolveTheme(merged, host));
+    const dark = antdTheme.getDesignToken({ ...merged, algorithm: antdTheme.darkAlgorithm });
+
+    expect(token.colorPrimary).toBe(dark.colorPrimary);
+    expect(token.colorPrimaryHover).toBe(dark.colorPrimaryHover);
   });
 
   it('keeps values set by the host', () => {

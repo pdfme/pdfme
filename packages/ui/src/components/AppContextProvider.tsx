@@ -55,6 +55,7 @@ const AppContextProvider = ({ children, lang, font, plugins, options }: Props) =
               options.theme as unknown as Record<string, unknown>,
             ) as typeof defaultTheme)
           : defaultTheme,
+        options.theme?.token,
       ),
     [options.theme],
   );
