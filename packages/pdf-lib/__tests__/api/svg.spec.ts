@@ -13,6 +13,23 @@ const getPageContent = (page: PDFPage) => {
 };
 
 describe('PDFPage.drawSvg', () => {
+  it('forwards the SVG font size and preserves explicit child font sizes', async () => {
+    const pdfDoc = await PDFDocument.create();
+    const page = pdfDoc.addPage([100, 100]);
+
+    await page.drawSvg(
+      `<svg width="100" height="100">
+        <text x="5" y="30">A</text>
+        <text x="5" y="50" font-size="8">B</text>
+      </svg>`,
+      { fontSize: 22 },
+    );
+
+    const content = getPageContent(page);
+    expect(content).toMatch(/\s22 Tf\b/);
+    expect(content).toMatch(/\s8 Tf\b/);
+  });
+
   it('uses mapped CMYK colors for SVG fills, strokes, and text fills', async () => {
     const pdfDoc = await PDFDocument.create();
     const page = pdfDoc.addPage([100, 100]);
