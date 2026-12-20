@@ -71,11 +71,17 @@ const isDarkBackground = (color: unknown) => {
   return rgb ? contrastRatio(WHITE, rgb) > contrastRatio(BLACK, rgb) : false;
 };
 
-const toHex = ({ r, g, b }: Rgb) =>
-  '#' + [r, g, b].map((c) => c.toString(16).padStart(2, '0')).join('');
-
 /** WCAG 2.x non-text contrast (1.4.11) for component boundaries. */
 const MIN_BOUNDARY_CONTRAST = 3;
+
+/** A white glyph on `fill` falls below the non-text contrast, so the glyph must be dark. */
+export const needsDarkGlyph = (fill: unknown) => {
+  const rgb = parseColor(fill);
+  return rgb ? contrastRatio(WHITE, rgb) < MIN_BOUNDARY_CONTRAST : false;
+};
+
+const toHex = ({ r, g, b }: Rgb) =>
+  '#' + [r, g, b].map((c) => c.toString(16).padStart(2, '0')).join('');
 
 const minContrast = (color: Rgba, surfaces: Rgb[]) =>
   Math.min(...surfaces.map((surface) => contrastRatio(over(color, surface), surface)));

@@ -24,6 +24,7 @@ import { OptionsContext, PluginsRegistry } from '../../../contexts.js';
 import { X } from 'lucide-react';
 import { RULER_HEIGHT, RIGHT_SIDEBAR_WIDTH, DESIGNER_CLASSNAME } from '../../../constants.js';
 import { usePrevious } from '../../../hooks.js';
+import { needsDarkGlyph } from '../../../theme.js';
 import {
   round,
   flatten,
@@ -79,7 +80,7 @@ const DeleteButton = ({
         alignItems: 'center',
         justifyContent: 'center',
         borderRadius: token.borderRadius,
-        color: token.colorWhite,
+        color: needsDarkGlyph(token.colorPrimary) ? '#000000' : token.colorWhite,
         background: token.colorPrimary,
         transform: `scale(${controlScale})`,
         transformOrigin: 'top left',
