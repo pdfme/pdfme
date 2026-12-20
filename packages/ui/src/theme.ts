@@ -71,11 +71,17 @@ const isDarkBackground = (color: unknown) => {
   return rgb ? contrastRatio(WHITE, rgb) > contrastRatio(BLACK, rgb) : false;
 };
 
-const toHex = ({ r, g, b }: Rgb) =>
-  '#' + [r, g, b].map((c) => c.toString(16).padStart(2, '0')).join('');
-
 /** WCAG 2.x non-text contrast (1.4.11) for component boundaries. */
 const MIN_BOUNDARY_CONTRAST = 3;
+
+/** A white glyph on `fill` falls below the non-text contrast, so the glyph must be dark. */
+export const needsDarkGlyph = (fill: unknown) => {
+  const rgb = parseColor(fill);
+  return rgb ? contrastRatio(WHITE, rgb) < MIN_BOUNDARY_CONTRAST : false;
+};
+
+const toHex = ({ r, g, b }: Rgb) =>
+  '#' + [r, g, b].map((c) => c.toString(16).padStart(2, '0')).join('');
 
 const minContrast = (color: Rgba, surfaces: Rgb[]) =>
   Math.min(...surfaces.map((surface) => contrastRatio(over(color, surface), surface)));
@@ -101,11 +107,49 @@ const boundaryColor = (text: Rgb, background: Rgb, surfaces: Rgb[]) => {
   return toHex(mix(high));
 };
 
+type Algorithm = typeof antdTheme.darkAlgorithm;
+type MapToken = ReturnType<Algorithm>;
+
+const SEED_COLORS = {
+  colorPrimary: ['', 'Hover', 'Active', 'Text', 'TextHover', 'TextActive'],
+  colorSuccess: ['', 'Hover', 'Active', 'Text', 'TextHover', 'TextActive'],
+  colorWarning: ['', 'Hover', 'Active', 'Text', 'TextHover', 'TextActive'],
+  colorError: ['', 'Hover', 'Active', 'Text', 'TextHover', 'TextActive'],
+  colorInfo: ['', 'Hover', 'Active', 'Text', 'TextHover', 'TextActive'],
+  colorLink: ['', 'Hover', 'Active'],
+};
+
+/**
+ * The dark algorithm turns each seed color into index 5 of its dark palette,
+ * which is 85% of the seed mixed with the dark background, so the color the
+ * host passed is never applied. The default algorithm anchors the solid tokens
+ * of a family (`colorPrimary`, `colorPrimaryHover`, `colorPrimaryText`, ...) on
+ * the seed itself. Take only those from it and leave the backgrounds and
+ * borders of the family to the dark algorithm.
+ */
+const keepSeedColors =
+  (names: (keyof typeof SEED_COLORS)[]): Algorithm =>
+  (seed, map) => {
+    const exact = antdTheme.defaultAlgorithm(seed);
+    const kept: Partial<MapToken> = {};
+    for (const name of names) {
+      for (const suffix of SEED_COLORS[name]) {
+        const key = (name + suffix) as keyof MapToken;
+        Object.assign(kept, { [key]: exact[key] });
+      }
+    }
+    return { ...map, ...kept } as MapToken;
+  };
+
 /**
  * Completes a merged theme so derived colors stay readable:
  * - antd's default algorithm derives borders and fills by darkening
  *   `colorBgBase`, which turns them near-black on a dark background. Use the
- *   dark algorithm when the host sets a dark background without an algorithm.
+ *   dark algorithm when the host sets a dark background without an algorithm,
+ *   and keep the seed colors (`colorPrimary`, `colorError`, ...) that the host
+ *   passed in `hostToken`, because the dark algorithm would otherwise replace
+ *   them with its own palette. Seeds that come from `defaultTheme` stay with
+ *   the dark algorithm.
  * - antd's placeholder color (`colorTextQuaternary`) is below the WCAG AA text
  *   contrast in both algorithms; use the secondary text color instead.
  * - antd's control border (`colorBorder`) is below the WCAG AA non-text
@@ -113,10 +157,16 @@ const boundaryColor = (text: Rgb, background: Rgb, surfaces: Rgb[]) => {
  *   against the control fill and the sidebar background.
  * Values the host sets explicitly are kept.
  */
-export const resolveTheme = (theme: ThemeConfig): ThemeConfig => {
+export const resolveTheme = (
+  theme: ThemeConfig,
+  hostToken: ThemeConfig['token'] = theme.token,
+): ThemeConfig => {
   const resolved: ThemeConfig = { ...theme, token: { ...theme.token } };
   if (!resolved.algorithm && isDarkBackground(resolved.token?.colorBgBase)) {
-    resolved.algorithm = antdTheme.darkAlgorithm;
+    const seeds = (Object.keys(SEED_COLORS) as (keyof typeof SEED_COLORS)[]).filter(
+      (name) => hostToken?.[name],
+    );
+    resolved.algorithm = [antdTheme.darkAlgorithm, keepSeedColors(seeds)];
   }
 
   const derived = antdTheme.getDesignToken(resolved);
