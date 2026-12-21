@@ -8,7 +8,6 @@ import {
   Schema,
   Plugin,
   UIOptions,
-  cloneDeep,
   type Font,
 } from '@pdfme/common';
 import { theme as antdTheme } from 'antd';
@@ -42,7 +41,7 @@ type ReRenderCheckProps = {
 const useRenderKey = (arg: ReRenderCheckProps) => {
   const { plugin, value, mode, scale, schema, options } = arg;
   const { font: fontOptions, ...optionsWithoutFont } = options;
-  const _options: UIOptions = cloneDeep(optionsWithoutFont);
+  const optionsForKey: UIOptions = optionsWithoutFont;
   if (fontOptions) {
     const fontForKey: Font = {};
     Object.entries(fontOptions).forEach(([fontName, fontObj]) => {
@@ -51,9 +50,9 @@ const useRenderKey = (arg: ReRenderCheckProps) => {
         data: '...',
       };
     });
-    _options.font = fontForKey;
+    optionsForKey.font = fontForKey;
   }
-  const optionStr = JSON.stringify(_options);
+  const optionStr = JSON.stringify(optionsForKey);
 
   return useMemo(() => {
     if (plugin?.uninterruptedEditMode && mode === 'designer') {
@@ -185,6 +184,9 @@ const Renderer = (props: RendererProps) => {
     schema,
     options,
   });
+  // JSON serialization omits algorithm functions. Track their identity for plugin updates.
+  const renderAlgorithm =
+    plugin?.uninterruptedEditMode && mode === 'designer' ? undefined : options.theme?.algorithm;
 
   useEffect(() => {
     const element = ref.current;
@@ -227,7 +229,7 @@ const Renderer = (props: RendererProps) => {
         delete element.dataset.pdfmeRenderReady;
       }
     };
-  }, [renderKey, schema.type]);
+  }, [renderKey, renderAlgorithm, schema.type]);
 
   if (!plugin) {
     console.error(`[@pdfme/ui] Renderer for type ${schema.type} not found. 
