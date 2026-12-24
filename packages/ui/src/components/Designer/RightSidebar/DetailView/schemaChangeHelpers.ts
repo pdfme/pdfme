@@ -43,7 +43,14 @@ export const expandSameTypeBulkUpdateChanges = ({
   // single-schema-only, keep the whole batch together to avoid partial cross-schema state.
   if (changes.some((change) => isSingleSchemaOnlyChange(change.key))) return changes;
 
-  return changes.flatMap((change) => {
-    return targetSchemas.map((schema) => ({ ...change, schemaId: schema.id }));
-  });
+  // A read-only field is never required, so Required of an editable field skips the read-only
+  // ones, unless the same batch sets the read-only state of every field.
+  const skipsReadOnly =
+    activeSchema.readOnly !== true && !changes.some((change) => change.key === 'readOnly');
+
+  return changes.flatMap((change) =>
+    targetSchemas
+      .filter((schema) => !(change.key === 'required' && skipsReadOnly && schema.readOnly === true))
+      .map((schema) => ({ ...change, schemaId: schema.id })),
+  );
 };
