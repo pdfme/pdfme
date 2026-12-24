@@ -14,11 +14,14 @@ import { z } from 'zod';
  */
 export const withoutZodJit = <T>(build: () => T): T => {
   const config = z.config();
-  // Nothing to change, and the application may have frozen its configuration.
-  if (config.jitless) return build();
   const wasSet = Object.prototype.hasOwnProperty.call(config, 'jitless');
   const { jitless } = config;
-  z.config({ jitless: true });
+  try {
+    z.config({ jitless: true });
+  } catch {
+    // The application has locked its configuration (Object.freeze), so its own setting applies.
+    return build();
+  }
   try {
     return build();
   } finally {

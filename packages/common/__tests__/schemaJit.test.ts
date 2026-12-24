@@ -147,17 +147,21 @@ describe('PDFme schemas under a policy that forbids eval (#1738)', { timeout: 30
     },
   );
 
-  test('load when the application has frozen a configuration that already disables JIT', () => {
-    const valid = runInNode<boolean>(
-      `z.object({}); // Zod registers its memoizer with the first object schema.
-      Object.freeze(z.config());
-      const { Size } = await importSchemas();
-      console.log(Size.safeParse({ width: 1, height: 1 }).success);`,
-      { config: { jitless: true } },
-    );
+  test.each(jitlessStates)(
+    'load when the application has frozen its configuration and jitless is %s',
+    (_, config) => {
+      const report = runInNode<{ valid: boolean; after: JitlessReport }>(
+        `z.object({}); // Zod registers its memoizer with the first object schema.
+        Object.freeze(z.config());
+        const { Size } = await importSchemas();
+        const valid = Size.safeParse({ width: 1, height: 1 }).success;
+        console.log(JSON.stringify({ valid, after: ${reportJitless} }));`,
+        { config },
+      );
 
-    expect(valid).toBe(true);
-  });
+      expect(report).toEqual({ valid: true, after: toReport(config) });
+    },
+  );
 
   test("do not turn off JIT for the application's own schemas", () => {
     const compiledByOwnSchema = (config: ZodConfig) =>
