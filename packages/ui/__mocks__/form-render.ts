@@ -14,6 +14,7 @@ export const useForm = () => ({
     Object.assign(formState, values);
   },
   getValues: () => formState,
+  getSchema: () => undefined,
   validateFields: () => Promise.resolve(formState),
 });
 

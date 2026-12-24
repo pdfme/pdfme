@@ -6,6 +6,7 @@ import {
   expandSameTypeBulkUpdateChanges,
   getSameTypeBulkUpdateSchemas,
   isSingleSchemaOnlyChange,
+  withFormDefaults,
 } from '../src/components/Designer/RightSidebar/DetailView/schemaChangeHelpers.js';
 
 const schema = (id: string, type = 'text'): SchemaForUI => ({
@@ -178,6 +179,25 @@ describe('schema change helpers', () => {
       }),
       changes,
     );
+  });
+
+  it('adds the form defaults of missing values, without empty objects', () => {
+    const fields = {
+      size: { type: 'number', default: 1 },
+      style: { type: 'object', properties: { color: { type: 'string', default: 'black' } } },
+      range: { type: 'object', properties: { min: { type: 'number' } } },
+    };
+
+    assert.deepEqual(withFormDefaults({ name: 'a' }, fields), {
+      name: 'a',
+      size: 1,
+      style: { color: 'black' },
+    });
+    assert.deepEqual(withFormDefaults({ size: 0, style: { color: '' }, range: {} }, fields), {
+      size: 0,
+      style: { color: '' },
+      range: {},
+    });
   });
 
   it('does not restore cellType when the widget clears the last image column', () => {
