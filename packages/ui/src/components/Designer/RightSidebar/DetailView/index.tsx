@@ -235,6 +235,9 @@ const DetailView = (props: DetailViewProps) => {
       // `id` is UI-only and `content` is edited by schema renderers/widgets, not this form watcher.
       // Other active-schema-only keys are handled by expandSameTypeBulkUpdateChanges.
       if (['id', 'content'].includes(key)) continue;
+      // A read-only field is never required. The checkbox can still be on screen, because it
+      // follows the committed schema and a read-only change commits after a debounce.
+      if (key === 'required' && formSchema.editable === false) continue;
 
       let value = formSchema[key];
       if (formAndSchemaValuesDiffer(value, (activeSchema as Record<string, unknown>)[key])) {
@@ -365,7 +368,7 @@ const DetailView = (props: DetailViewProps) => {
         title: typedI18n('required'),
         type: 'boolean',
         span: 16,
-        hidden: '{{!formData.editable}}',
+        hidden: activeSchema.readOnly === true,
       },
       '-': { type: 'void', widget: 'Divider' },
       align: { title: typedI18n('align'), type: 'void', widget: 'AlignWidget' },
