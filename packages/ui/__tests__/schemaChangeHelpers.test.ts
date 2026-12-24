@@ -6,6 +6,7 @@ import {
   expandSameTypeBulkUpdateChanges,
   getSameTypeBulkUpdateSchemas,
   isSingleSchemaOnlyChange,
+  withFormDefaults,
 } from '../src/components/Designer/RightSidebar/DetailView/schemaChangeHelpers.js';
 
 const schema = (id: string, type = 'text'): SchemaForUI => ({
@@ -52,6 +53,58 @@ describe('schema change helpers', () => {
         { key: 'fontSize', value: 14, schemaId: 'field-1' },
         { key: 'fontSize', value: 14, schemaId: 'field-2' },
       ],
+    );
+  });
+
+  it('skips read-only fields when Required changes for an editable field', () => {
+    const activeSchema = schema('field-1');
+    const activeSchemas = [activeSchema, { ...schema('field-2'), readOnly: true }];
+    const expand = (changes: Omit<ChangeSchemaItem, 'schemaId'>[]) =>
+      expandSameTypeBulkUpdateChanges({
+        activeSchema,
+        activeSchemas,
+        changes: changes.map((change) => ({ ...change, schemaId: activeSchema.id })),
+      }).map(({ key, value, schemaId }) => [key, value, schemaId]);
+
+    assert.deepEqual(
+      expand([
+        { key: 'required', value: true },
+        { key: 'fontSize', value: 14 },
+      ]),
+      [
+        ['required', true, 'field-1'],
+        ['fontSize', 14, 'field-1'],
+        ['fontSize', 14, 'field-2'],
+      ],
+    );
+    // The same batch decides the read-only state of every field, so Required applies to all.
+    assert.deepEqual(
+      expand([
+        { key: 'readOnly', value: false },
+        { key: 'required', value: true },
+      ]),
+      [
+        ['readOnly', false, 'field-1'],
+        ['readOnly', false, 'field-2'],
+        ['required', true, 'field-1'],
+        ['required', true, 'field-2'],
+      ],
+    );
+  });
+
+  it('expands Required to read-only fields when the active field is read-only too', () => {
+    const activeSchema = { ...schema('field-1', 'custom'), readOnly: true };
+    const changes: ChangeSchemaItem[] = [
+      { key: 'required', value: true, schemaId: activeSchema.id },
+    ];
+
+    assert.deepEqual(
+      expandSameTypeBulkUpdateChanges({
+        activeSchema,
+        activeSchemas: [activeSchema, { ...schema('field-2', 'custom'), readOnly: true }],
+        changes,
+      }).map(({ schemaId }) => schemaId),
+      ['field-1', 'field-2'],
     );
   });
 
@@ -126,6 +179,25 @@ describe('schema change helpers', () => {
       }),
       changes,
     );
+  });
+
+  it('adds the form defaults of missing values, without empty objects', () => {
+    const fields = {
+      size: { type: 'number', default: 1 },
+      style: { type: 'object', properties: { color: { type: 'string', default: 'black' } } },
+      range: { type: 'object', properties: { min: { type: 'number' } } },
+    };
+
+    assert.deepEqual(withFormDefaults({ name: 'a' }, fields), {
+      name: 'a',
+      size: 1,
+      style: { color: 'black' },
+    });
+    assert.deepEqual(withFormDefaults({ size: 0, style: { color: '' }, range: {} }, fields), {
+      size: 0,
+      style: { color: '' },
+      range: {},
+    });
   });
 
   it('does not restore cellType when the widget clears the last image column', () => {

@@ -24,7 +24,12 @@ import ColorWidget from './ColorWidget.js';
 import type { ColorWidgetProps } from './ColorWidget.js';
 import LineTitleWidget from './LineTitleWidget.js';
 import type { LineTitleWidgetProps } from './LineTitleWidget.js';
-import { expandSameTypeBulkUpdateChanges } from './schemaChangeHelpers.js';
+import {
+  expandSameTypeBulkUpdateChanges,
+  getSameTypeBulkUpdateSchemas,
+  stringifySorted,
+  withFormDefaults,
+} from './schemaChangeHelpers.js';
 import { InternalNamePath, ValidateErrorEntity } from 'rc-field-form/es/interface.js';
 import { SidebarBody, SidebarFrame, SidebarHeader, SIDEBAR_H_PADDING_PX } from '../layout.js';
 
@@ -52,6 +57,17 @@ type DetailViewProps = Pick<
 
 type WidgetMap = Record<string, (props: PropPanelWidgetProps) => React.JSX.Element>;
 const getElementIds = (elements: HTMLElement[]) => elements.map(({ id }) => id);
+// What a bulk edit reads from the other selected fields. An undo can change it on its own.
+const getBulkUpdateState = ({ activeElements, schemas }: DetailViewProps) => {
+  const ids = new Set(getElementIds(activeElements));
+  return schemas
+    .filter(({ id }) => ids.has(id))
+    .map((schema) => [
+      schema.type,
+      schema.readOnly,
+      (schema as Record<string, unknown>).textFormat,
+    ]);
+};
 
 const DetailView = (props: DetailViewProps) => {
   const { token } = theme.useToken();
@@ -152,10 +168,8 @@ const DetailView = (props: DetailViewProps) => {
 
   useEffect(() => {
     // Create a type-safe copy of the schema with editable property
-    const values: Record<string, unknown> = { ...activeSchema };
-    // Safely access and set properties
-    const readOnly = typeof values.readOnly === 'boolean' ? values.readOnly : false;
-    values.editable = !readOnly;
+    const values = withFormDefaults(activeSchema, form.getSchema()?.properties);
+    values.editable = activeSchema.readOnly !== true;
     form.setValues(values);
   }, [activeSchema, form]);
 
@@ -225,10 +239,14 @@ const DetailView = (props: DetailViewProps) => {
     const formSchema = args[0] as Record<string, unknown>;
     const formAndSchemaValuesDiffer = (formValue: unknown, schemaValue: unknown): boolean => {
       if (typeof formValue === 'object' && formValue !== null) {
-        return JSON.stringify(formValue) !== JSON.stringify(schemaValue);
+        return stringifySorted(formValue) !== stringifySorted(schemaValue);
       }
       return formValue !== schemaValue;
     };
+
+    // A default that the user did not change is no edit, so it is not written to the schema.
+    // The form can already show another field, so its own schema is not used here.
+    const valuesWithDefaults = withFormDefaults(activeSchema, propPanelSchema.properties);
 
     let changes: ChangeSchemaItem[] = [];
     for (const key in formSchema) {
@@ -237,7 +255,14 @@ const DetailView = (props: DetailViewProps) => {
       if (['id', 'content'].includes(key)) continue;
 
       let value = formSchema[key];
-      if (formAndSchemaValuesDiffer(value, (activeSchema as Record<string, unknown>)[key])) {
+      // `editable` exists only in the form, so it is compared with the stored `readOnly`,
+      // which a type change removes. Hidden fields are not in the form, so a nested value can
+      // match the stored value and still lack their defaults.
+      const unchangedValues =
+        key === 'editable'
+          ? [activeSchema.readOnly !== true || formSchema.type !== activeSchema.type]
+          : [(activeSchema as Record<string, unknown>)[key], valuesWithDefaults[key]];
+      if (unchangedValues.every((unchanged) => formAndSchemaValuesDiffer(value, unchanged))) {
         // FIXME memo: https://github.com/pdfme/pdfme/pull/367#issuecomment-1857468274
         if (value === null && ['rotate', 'opacity'].includes(key)) {
           value = undefined;
@@ -250,7 +275,9 @@ const DetailView = (props: DetailViewProps) => {
             changes.push({ key: 'required', value: false, schemaId: activeSchema.id });
           } else if (
             activeSchema.type === 'text' &&
-            (activeSchema as Record<string, unknown>).textFormat === 'inline-markdown'
+            getSameTypeBulkUpdateSchemas({ activeSchema, activeSchemas }).some(
+              (schema) => (schema as Record<string, unknown>).textFormat === 'inline-markdown',
+            )
           ) {
             changes.push({ key: 'textFormat', value: 'plain', schemaId: activeSchema.id });
           }
@@ -551,7 +578,8 @@ const propsAreUnchanged = (prevProps: DetailViewProps, nextProps: DetailViewProp
   return (
     JSON.stringify(prevProps.activeSchema) === JSON.stringify(nextProps.activeSchema) &&
     JSON.stringify(getElementIds(prevProps.activeElements)) ===
-      JSON.stringify(getElementIds(nextProps.activeElements))
+      JSON.stringify(getElementIds(nextProps.activeElements)) &&
+    JSON.stringify(getBulkUpdateState(prevProps)) === JSON.stringify(getBulkUpdateState(nextProps))
   );
 };
 
