@@ -1040,8 +1040,8 @@ const dictTr: { [key in keyof Dict]: string } = {
 const dictIt: { [key in keyof Dict]: string } = {
   cancel: 'Annulla',
   close: 'Chiudi',
-  clear: 'Wyczyść',
-  set: 'Ustaw',
+  clear: 'Cancella',
+  set: 'Imposta',
   field: 'Campo',
   fieldName: 'Nome',
   align: 'Allinea',
@@ -1171,8 +1171,8 @@ const dictIt: { [key in keyof Dict]: string } = {
 const dictPl: { [key in keyof Dict]: string } = {
   cancel: 'Anuluj',
   close: 'Zamknij',
-  clear: 'Cancella',
-  set: 'Imposta',
+  clear: 'Wyczyść',
+  set: 'Ustaw',
   field: 'pole',
   fieldName: 'Klucz pola',
   align: 'Wyrównanie',

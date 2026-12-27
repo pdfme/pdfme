@@ -25,6 +25,13 @@ describe('i18n dictionaries', () => {
     expect(dict['schemas.list.outdentItem']).toEqual(expect.any(String));
   });
 
+  test.each([
+    ['it', 'Cancella', 'Imposta'],
+    ['pl', 'Wyczyść', 'Ustaw'],
+  ] as const)('uses the correct calendar button labels for %s', (lang, clear, set) => {
+    expect(getDict(lang)).toMatchObject({ clear, set });
+  });
+
   test('uses Traditional Chinese glyphs for zh-TW', () => {
     const zhTW = getDict('zh-TW');
     const zh = getDict('zh');
