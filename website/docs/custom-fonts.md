@@ -29,6 +29,10 @@ type Font = {
 - \*`fallback`: Setting it to true makes it the font to use if not set to a `fontName`. **Only one of the font objects must be set to true.**
 - \*`subset`: The default is true, but it can be set to false to set the font embedding to not subset. (This setting is for a bug in fontkit when embedding certain fonts with subsetting.)
 
+When using a remote font URL in the browser, the font host must allow your application's origin via CORS. Even an HTTP 200 response can be blocked if the `Access-Control-Allow-Origin` response header is missing or does not allow that origin. If you see `Failed to fetch remote font data`, check the font request and response headers in the browser's Network panel while running the app from its deployed origin.
+
+To avoid cross-origin requests, serve the font from your application's own public HTTP(S) origin. Alternatively, pass already available font bytes as a `Uint8Array` or `ArrayBuffer` to avoid a separate font URL fetch by pdfme.
+
 ```ts
 const font: Font = {
   serif: {
