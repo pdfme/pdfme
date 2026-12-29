@@ -327,6 +327,9 @@ describe(`PDFObjectParser`, () => {
       ['/paired#28#29parentheses', 'paired()parentheses'],
       ['/The_Key_of_F#23_Minor', 'The_Key_of_F#_Minor'],
       ['/A#42', 'AB'],
+      ['/Caf#c3#a9', 'Caf#C3#A9'],
+      ['/Box#Ba', 'Box#BA'],
+      ['/Foo#23Bar', 'Foo#Bar'],
     ].forEach(([input, output]) => {
       it(`handles ${input}`, () => {
         expectParse(input).toBe(PDFName.of(output));
