@@ -165,7 +165,8 @@ class PDFObjectParser extends BaseParser {
       this.bytes.next();
     }
 
-    return PDFName.of(name);
+    // Normalize file escapes only. PDFName.of also accepts literal names like 'Foo#Bar'.
+    return PDFName.of(name.replace(/#[\da-f]{2}/gi, (hex) => hex.toUpperCase()));
   }
 
   protected parseArray(ref?: PDFRef): PDFArray {
