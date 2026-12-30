@@ -3,7 +3,7 @@ import { spawnSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join, resolve, sep } from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { fileURLToPath } from 'node:url';
 
 // This script is compiled into scripts/dist before execution.
 const pdfLibDir = fileURLToPath(new URL('../..', import.meta.url));
@@ -67,6 +67,11 @@ const compilerCases = [
 ];
 
 const run = (command: string, args: string[], cwd: string): string => {
+  // On Windows, spawnSync cannot run npm.cmd directly. Use npm's CLI under Node.
+  if (command === 'npm' && process.platform === 'win32' && process.env.npm_execpath) {
+    command = process.execPath;
+    args = [process.env.npm_execpath, ...args];
+  }
   const result = spawnSync(command, args, { cwd, encoding: 'utf8' });
   if (result.error) throw result.error;
   if (result.status !== 0) {
@@ -116,7 +121,7 @@ const main = (): void => {
       files: Array<{ path: string }>;
     }>;
     if (!packed?.filename) throw new Error('npm pack returned no tarball.');
-    const tarball = pathToFileURL(join(tempRoot, packed.filename)).href;
+    const tarball = join(tempRoot, packed.filename);
     const packedFiles = packed.files.map(({ path }) => path);
     if (
       packedFiles.some((file) => file.startsWith('dist/typecheck/') || file.startsWith('scripts/'))

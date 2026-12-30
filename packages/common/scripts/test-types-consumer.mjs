@@ -51,6 +51,11 @@ const _invalid: Template = { basePdf: template.basePdf, schemas: 'poisoned' };
 `;
 
 const run = (command, args, cwd) => {
+  // On Windows, spawnSync cannot run npm.cmd directly. Use npm's CLI under Node.
+  if (command === 'npm' && process.platform === 'win32' && process.env.npm_execpath) {
+    command = process.execPath;
+    args = [process.env.npm_execpath, ...args];
+  }
   const result = spawnSync(command, args, { cwd, encoding: 'utf8' });
   if (result.error) throw result.error;
   if (result.status !== 0) {
