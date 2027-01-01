@@ -45,7 +45,7 @@
     "gh-pages": "^6.0.0",
     "p-limit": "^7.3.3",
     "postcss": "^8.5.34",
-    "puppeteer": "^25.19.0",
+    "puppeteer": "^26.3.0",
     "tailwindcss": "^4.2.4",
     "typescript": "^7.0.2",
     "vite": "npm:@voidzero-dev/vite-plus-core@1.4.0",
