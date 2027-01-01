@@ -50,7 +50,7 @@
   },
   "dependencies": {
     "@pdfme/pdf-lib": "*",
-    "acorn": "^8.19.0",
+    "acorn": "^8.19.2",
     "buffer": "^6.0.3",
     "zod": "^4.6.7"
   },
